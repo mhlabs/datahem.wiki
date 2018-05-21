@@ -109,3 +109,12 @@ projects/<PROJECT ID>/subscriptions/<GA TRACKING ID>-processor
 ```
 
 # 5. Processor
+
+1. Clone the datahem.processor repository
+
+```shell
+git clone https://github.com/mhlabs/datahem.processor.git
+cd datahem.processor
+```
+2. You can either compile and execute a processing job directly or compile and create a template and then execute the template.
+    1. [Process Google Analytics Data (Measurement Protocol)](https://github.com/mhlabs/datahem.processor/blob/master/src/main/java/org/datahem/processor/measurementprotocol/README.md)
