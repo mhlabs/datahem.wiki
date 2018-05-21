@@ -5,6 +5,8 @@ Skip the first 2 steps if you already have a suitable project linked to a billin
 
 2. [Enable billing for your project](https://cloud.google.com/billing/docs/how-to/modify-project#enable_billing_for_a_project) 
 
+Notice that all steps below that requires execution of git, gcloud, mvn or making changes of code can be done through [Google Cloud Shell](https://cloud.google.com/shell/docs/quickstart) (tools are already installed) and [Google Cloud Shell Editor](https://console.cloud.google.com/cloudshell/editor).
+
 # 2. Collector
 
 1. Follow the ["Before you begin" section in "Quickstart for Java 8 for App Engine Standard Environment"](https://cloud.google.com/appengine/docs/standard/java/quickstart#before-you-begin). Be careful when selecting the region since you can't change it later.
@@ -64,3 +66,46 @@ https://<PROJECT ID TEST>.appspot.com/collect/,https://<PROJECT ID PROD>.appspot
 5. Enter the Google Tag Manager Preview Mode, visit your site and open the console in your browser by pressing Ctrl+Shift+J (Google Chrome on Windows / Linux). Select the "Network" tab, filter on "collect", reload the webpage and you should se a request sent to Google and to your own endpoint/endpoints. Make sure you receive a status 200 or 204 on your requests, that means your collector has received the request and responded to it. If not, make sure the request is sent to the URL used by your collector.
 
 # 4. Infrastructor
+1. [Enable Google Deployment Manager on your project](https://console.cloud.google.com/flows/enableapi?apiid=deploymentmanager) from [enable from console.](https://console.cloud.google.com/flows/enableapi?apiid=deploymentmanager) or running the following command:
+
+```shell
+gcloud services enable deploymentmanager.googleapis.com
+```
+
+2. Clone the datahem.infrastructor repository, change directory, run command to enable necessary api:s and setup cloud storage bucket for dataflow files
+
+```shell
+git clone https://github.com/mhlabs/datahem.infrastructor.git
+cd datahem.infrastructor/python
+gcloud deployment-manager deployments create setup-apis --config setup-apis.yaml
+gcloud deployment-manager deployments create setup-buckets --config setup-buckets.yaml
+```
+
+3. Setup necessary dataset and pubsub topics and subscriptions for each of the data sources you want to add by running command below (replace ua-1234567-89 and UA-1234567-89 with your GA TRACKING ID)
+
+```shell
+gcloud deployment-manager deployments create ga-property-ua-1234567-89 --template add-streaming-source.py --properties streamId:UA-1234567-89
+```
+Check that operation completed successfully and you have the following resources listed in the console:
+```shell
+NAME                                         TYPE                    STATE      ERRORS  INTENT
+bigquery-dataset-UA-1234567-89-entities      bigquery.v2.dataset     COMPLETED  []
+pubsub-subscription-UA-1234567-89-backup     pubsub.v1.subscription  COMPLETED  []
+pubsub-subscription-UA-1234567-89-processor  pubsub.v1.subscription  COMPLETED  []
+pubsub-topic-UA-1234567-89                   pubsub.v1.topic         COMPLETED  []
+pubsub-topic-UA-1234567-89-entities          pubsub.v1.topic         COMPLETED  []
+```
+
+(4). You can double check that dataset and topics and subscriptions are created by going to [Google BigQuery](https://console.cloud.google.com/bigquery) and check that you have a dataset named with your GA TRACKING ID (but without dashes) and [Pub/Sub topics and subscriptions](https://console.cloud.google.com/cloudpubsub) according to below.
+
+```shell
+#topics
+projects/<PROJECT ID>/topics/<GA TRACKING ID>
+projects/<PROJECT ID>/topics/<GA TRACKING ID>-entities
+
+#subscriptions
+projects/<PROJECT ID>/subscriptions/<GA TRACKING ID>-backup
+projects/<PROJECT ID>/subscriptions/<GA TRACKING ID>-processor
+```
+
+# 5. Processor
