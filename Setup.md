@@ -78,7 +78,7 @@ gcloud services enable deploymentmanager.googleapis.com
 git clone https://github.com/mhlabs/datahem.infrastructor.git
 cd datahem.infrastructor/python
 gcloud deployment-manager deployments create setup-apis --config setup-apis.yaml
-gcloud deployment-manager deployments create setup-buckets --config setup-buckets.yaml
+gcloud deployment-manager deployments create setup-processor --config setup-processor-resources.yaml
 ```
 
 3. Setup necessary dataset and pubsub topics and subscriptions for each of the data sources you want to add by running command below (replace ua-1234567-89 and UA-1234567-89 with your GA TRACKING ID)
