@@ -90,10 +90,10 @@ gcloud deployment-manager deployments create setup-apis --config setup-apis.yaml
 gcloud deployment-manager deployments create setup-processor --config setup-processor-resources.yaml
 ```
 
-3. Setup necessary dataset and pubsub topics and subscriptions for each of the data sources you want to add by running command below (replace ua-1234567-89 and UA-1234567-89 with your GA TRACKING ID)
+3. Setup necessary dataset and pubsub topics and subscriptions for each of the data sources you want to add by running command below (replace ua-1234567-89 and UA-1234567-89 with your lower case alphanumeric GA TRACKING ID)
 
 ```shell
-gcloud deployment-manager deployments create ga-property-ua-1234567-89 --template add-streaming-source.py --properties streamId:UA-1234567-89
+gcloud deployment-manager deployments create ga-property-ua123456789 --template add-streaming-source.py --properties streamId:ua123456789
 ```
 Check that operation completed successfully and you have the following resources listed in the console:
 ```shell
