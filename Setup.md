@@ -11,13 +11,22 @@ Notice that all steps below that requires execution of git, gcloud, mvn or makin
 
 1. Follow the ["Before you begin" section in "Quickstart for Java 8 for App Engine Standard Environment"](https://cloud.google.com/appengine/docs/standard/java/quickstart#before-you-begin). Be careful when selecting the region since you can't change it later.
 
-2. Clone the collector repository
+or run:
+
+```shell
+gcloud app create \
+--project=$PROJECT_ID \
+--region=$REGION
+```
+
+2. Clone the collector repository and change directory to the cloned folder
 
 ```shell
 git clone https://github.com/mhlabs/datahem.collector.git
+cd datahem.collector
 ```
 
-3. Change directory to the cloned folder and edit your [datahem.collector/src/main/webapp/web.xml](https://github.com/mhlabs/datahem.collector/blob/master/src/main/webapp/WEB-INF/web.xml) to use your Google Analytics tracking id ([Find your Google Analytics tracking ID](https://support.google.com/analytics/answer/1008080?hl=en)).
+3. Edit your [datahem.collector/src/main/webapp/web.xml](https://github.com/mhlabs/datahem.collector/blob/master/src/main/webapp/WEB-INF/web.xml) to use your Google Analytics tracking id ([Find your Google Analytics tracking ID](https://support.google.com/analytics/answer/1008080?hl=en)).
 
 ```xml
   <servlet>
@@ -25,14 +34,14 @@ git clone https://github.com/mhlabs/datahem.collector.git
     <servlet-class>org.datahem.collector.CollectorServlet</servlet-class>
     <init-param>
             <param-name>pubSubTopicId</param-name>
-            <param-value>UA-1234567-89</param-value><!-- change this value to your GA TRACKING ID! -->
+            <param-value>ua123456789</param-value><!-- change this value to your lower case and alpha numeric GA TRACKING ID! -->
     </init-param>
   </servlet>
   
   <!-- one servlet-mapping per source -->
   <servlet-mapping>
     <servlet-name>MeasurementProtocolServlet</servlet-name>
-    <url-pattern>/collect/UA-1234567-89/</url-pattern><!-- change this value to your GA TRACKING ID! -->
+    <url-pattern>/collect/UA-1234567-89/</url-pattern><!-- change this value to your lower case and alpha numeric GA TRACKING ID! -->
   </servlet-mapping>
 ```
 
