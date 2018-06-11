@@ -26,31 +26,14 @@ git clone https://github.com/mhlabs/datahem.collector.git
 cd datahem.collector
 ```
 
-3. Edit your [datahem.collector/src/main/webapp/web.xml](https://github.com/mhlabs/datahem.collector/blob/master/src/main/webapp/WEB-INF/web.xml) to use your Google Analytics tracking id ([Find your Google Analytics tracking ID](https://support.google.com/analytics/answer/1008080?hl=en)).
-
-```xml
-  <servlet>
-    <servlet-name>MeasurementProtocolServlet</servlet-name>
-    <servlet-class>org.datahem.collector.CollectorServlet</servlet-class>
-    <init-param>
-            <param-name>pubSubTopicId</param-name>
-            <param-value>ua123456789</param-value><!-- change this value to your lower case and alpha numeric GA TRACKING ID! -->
-    </init-param>
-  </servlet>
-  
-  <!-- one servlet-mapping per source -->
-  <servlet-mapping>
-    <servlet-name>MeasurementProtocolServlet</servlet-name>
-    <url-pattern>/collect/UA-1234567-89/</url-pattern><!-- change this value to your lower case and alpha numeric GA TRACKING ID! -->
-  </servlet-mapping>
-```
-
-4. Deploy the collector. Make sure you are in the datahem.collector folder that contains the [pom.xml](https://github.com/mhlabs/datahem.collector/blob/master/pom.xml) file when executing the command.
-
+3. Generate open-api, configure cloud endpoints and deploy the collector by running: 
 ```shell
-mvn appengine:deploy
+mvn endpoints-framework:openApiDocs -Dendpoints.project.id=$PROJECT_ID 
+gcloud endpoints services deploy target/openapi-docs/openapi.json 
+mvn -Dendpoints.project.id=$PROJECT_ID appengine:deploy
 ```
-5. Check that it is up and running and responding with a 200 or 204 by executing a curl, replace <PROJECT ID> and <GA TRACKING ID> with yours.
+
+4. Check that it is up and running and responding with a 200 or 204 by executing a curl, replace <PROJECT ID> and <GA TRACKING ID> with yours.
 
 ```shell
 curl 'https://<YOUR PROJECT ID>.appspot.com/collect/<GA TRACKING ID>/' --data-binary 'test' -i
