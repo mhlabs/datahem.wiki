@@ -38,7 +38,7 @@ TIME_ZONE='' #Optional. Define local time zone (ex. Europe/Stockholm) for date f
 # 4. Deploy the Collector on Java App Engine Standard and Cloud Endpoints
 
 ## 4.1. Create app 
-Be careful when selecting the region ($DF-REGION) since you can't change it later.
+Be careful when selecting the app engine region since you can't change it later.
 
 Set up App Engine.
 ```shell
@@ -240,5 +240,46 @@ https://<PROJECT ID TEST>.appspot.com/collect/,https://<PROJECT ID PROD>.appspot
 # 8. Analyze in Google BigQuery
 
 # 9. Reports in Google Data Studio
+
+# 10. Add another GA property
+Most of the work is already done. Change $STREAM_ID to the new uaxxxxxxxxx tracking-id/property-id and other measurement protocol processing specific settings (i.e. ignore referer, hostname, etc.) as in step 3 above. 
+
+Then follow steps:
+```shell
+cd ~/datahem/datahem.infrastructor/python
+
+gcloud deployment-manager deployments create ga-property-$STREAM_ID --template add-streaming-source.py --properties streamId:$STREAM_ID
+
+gcloud deployment-manager deployments create bigquery-$STREAM_ID-view --template create-bigquery-view-template.py --properties streamId:$STREAM_ID
+
+cd ~/datahem/datahem.processor
+
+# Run measurement protocol pipeline template
+gcloud beta dataflow jobs run $STREAM_ID-processor \
+--gcs-location gs://$PROJECT_ID-processor/$VERSION/org/datahem/processor/measurementprotocol/MeasurementProtocolPipeline \
+--zone=$DF_ZONE \
+--region=$DF_REGION \
+--max-workers=$DF_MAX_NUM_WORKERS \
+--parameters \
+pubsubTopic=projects/$PROJECT_ID/topics/$STREAM_ID-entities,\
+pubsubSubscription=projects/$PROJECT_ID/subscriptions/$STREAM_ID-processor,\
+bigQueryTableSpec=$STREAM_ID.entities,\
+ignoredReferersPattern=$IGNORED_REFERERS_PATTERN,\
+searchEnginesPattern=$SEARCH_ENGINES_PATTERN,\
+socialNetworksPattern=$SOCIAL_NETWORKS_PATTERN,\
+includedHostnamesPattern=$INCLUDED_HOSTNAMES,\
+excludedBotsPattern=$EXCLUDED_BOTS_PATTERN,\
+siteSearchPattern=$SITE_SEARCH_PATTERN,\
+timeZone=$TIME_ZONE
+
+# Run pubsub backup pipeline template
+gcloud beta dataflow jobs run $STREAM_ID-backup \
+--gcs-location gs://$PROJECT_ID-processor/$VERSION/org/datahem/processor/pubsub/backup/PubSubBackupPipeline \
+--zone=$DF_ZONE \
+--region=$DF_REGION \
+--max-workers=$DF_MAX_NUM_WORKERS \
+--parameters pubsubSubscription=projects/$PROJECT_ID/subscriptions/$STREAM_ID-backup,\
+bigQueryTableSpec=backup.$STREAM_ID
+```
 
 
