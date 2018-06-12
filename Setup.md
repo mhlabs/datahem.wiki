@@ -54,8 +54,8 @@ gcloud app create \
 2. Clone the collector repository and change directory to the cloned folder
 
 ```shell
-mkdir datahem
-cd datahem
+mkdir ~/datahem
+cd ~/datahem
 git clone https://github.com/mhlabs/datahem.collector.git
 cd datahem.collector
 ```
@@ -110,6 +110,7 @@ gcloud services enable deploymentmanager.googleapis.com
 2. Clone the datahem.infrastructor repository, change directory, run command to enable necessary api:s and setup cloud storage bucket for dataflow files
 
 ```shell
+cd ~/datahem
 git clone https://github.com/mhlabs/datahem.infrastructor.git
 cd datahem.infrastructor/python
 gcloud deployment-manager deployments create setup-apis --config setup-apis.yaml
@@ -171,6 +172,7 @@ bigquery-dataset-ua123456789-view-transaction  bigquery.v2.table  COMPLETED  []
 1. Clone the datahem.processor repository
 
 ```shell
+cd ~/datahem
 git clone https://github.com/mhlabs/datahem.processor.git
 cd datahem.processor
 ```
