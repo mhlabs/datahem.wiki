@@ -98,6 +98,29 @@ projects/<PROJECT ID>/subscriptions/<GA TRACKING ID>-backup
 projects/<PROJECT ID>/subscriptions/<GA TRACKING ID>-processor
 ```
 
+(5). Create views for the GA table
+
+```shell
+gcloud deployment-manager deployments create bigquery-test-view --template create-bigquery-view-template.py --properties streamId:$STREAM_ID
+```
+
+Which should result in:
+
+```shell
+NAME                                           TYPE               STATE      ERRORS  INTENT
+bigquery-dataset-ua123456789-view-event        bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-exception    bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-impression   bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-pageview     bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-product      bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-promotion    bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-search       bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-social       bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-timing       bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-traffic      bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-transaction  bigquery.v2.table  COMPLETED  []
+```
+
 # 5. Processor
 
 1. Clone the datahem.processor repository
