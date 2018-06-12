@@ -1,5 +1,5 @@
 # 1. General
-Skip the first 2 steps if you already have a suitable project linked to a billing account.
+Skip this step if you already have a suitable project linked to a billing account.
 
 1. [Create a project](https://cloud.google.com/resource-manager/docs/creating-managing-projects#creating_a_project) to host your datahem solution.
 
@@ -33,10 +33,10 @@ gcloud endpoints services deploy target/openapi-docs/openapi.json
 mvn -Dendpoints.project.id=$PROJECT_ID appengine:deploy
 ```
 
-4. Check that it is up and running and responding with a 200 or 204 by executing a curl, replace <PROJECT ID> and <GA TRACKING ID> with yours.
+4. Check that it is up and running and responding with a 200 or 204 by executing a curl.
 
 ```shell
-curl 'https://<YOUR PROJECT ID>.appspot.com/collect/<GA TRACKING ID>/' --data-binary 'test' -i
+curl 'https://$PROJECT_ID.appspot.com/collect/$STREAM_ID/' --data-binary 'test' -i
 ```
 
 # 3. Tracker
