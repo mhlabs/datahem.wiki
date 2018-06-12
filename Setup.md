@@ -117,19 +117,19 @@ gcloud deployment-manager deployments create setup-apis --config setup-apis.yaml
 gcloud deployment-manager deployments create setup-processor --config setup-processor-resources.yaml
 ```
 
-3. Setup necessary dataset and pubsub topics and subscriptions for each of the data sources you want to add by running command below (replace ua-1234567-89 and UA-1234567-89 with your lower case alphanumeric GA TRACKING ID)
+3. Setup necessary dataset and pubsub topics and subscriptions for each of the data sources you want to add by running command below.
 
 ```shell
-gcloud deployment-manager deployments create ga-property-ua123456789 --template add-streaming-source.py --properties streamId:ua123456789
+gcloud deployment-manager deployments create ga-property-$STREAM_ID --template add-streaming-source.py --properties streamId:$STREAM_ID
 ```
 Check that operation completed successfully and you have the following resources listed in the console:
 ```shell
 NAME                                         TYPE                    STATE      ERRORS  INTENT
-bigquery-dataset-UA-1234567-89-entities      bigquery.v2.dataset     COMPLETED  []
-pubsub-subscription-UA-1234567-89-backup     pubsub.v1.subscription  COMPLETED  []
-pubsub-subscription-UA-1234567-89-processor  pubsub.v1.subscription  COMPLETED  []
-pubsub-topic-UA-1234567-89                   pubsub.v1.topic         COMPLETED  []
-pubsub-topic-UA-1234567-89-entities          pubsub.v1.topic         COMPLETED  []
+bigquery-dataset-ua123456789-entities      bigquery.v2.dataset     COMPLETED  []
+pubsub-subscription-ua123456789-backup     pubsub.v1.subscription  COMPLETED  []
+pubsub-subscription-ua123456789-processor  pubsub.v1.subscription  COMPLETED  []
+pubsub-topic-ua123456789                   pubsub.v1.topic         COMPLETED  []
+pubsub-topic-ua123456789-entities          pubsub.v1.topic         COMPLETED  []
 ```
 
 (4). You can double check that dataset and topics and subscriptions are created by going to [Google BigQuery](https://console.cloud.google.com/bigquery) and check that you have a dataset named with your GA TRACKING ID (but without dashes) and [Pub/Sub topics and subscriptions](https://console.cloud.google.com/cloudpubsub) according to below.
