@@ -1,4 +1,4 @@
-# 1. General
+# 1. Create a project and enable billing
 Skip this step if you already have a suitable project linked to a billing account.
 
 1. [Create a project](https://cloud.google.com/resource-manager/docs/creating-managing-projects#creating_a_project) to host your datahem solution.
@@ -7,11 +7,9 @@ Skip this step if you already have a suitable project linked to a billing accoun
 
 Notice that all steps below that requires execution of git, gcloud, mvn or making changes of code can be done through [Google Cloud Shell](https://cloud.google.com/shell/docs/quickstart) (tools are already installed) and [Google Cloud Shell Editor](https://console.cloud.google.com/cloudshell/editor).
 
-# 2. Collector
+# 2. Deploy the Collector on Java App Engine Standard and Cloud Endpoints
 
-1. Follow the ["Before you begin" section in "Quickstart for Java 8 for App Engine Standard Environment"](https://cloud.google.com/appengine/docs/standard/java/quickstart#before-you-begin). Be careful when selecting the region since you can't change it later.
-
-or run:
+1. Be careful when selecting the region since you can't change it later. Run:
 
 ```shell
 gcloud app create \
@@ -57,7 +55,7 @@ https://<PROJECT ID TEST>.appspot.com/collect/,https://<PROJECT ID PROD>.appspot
 
 5. Enter the Google Tag Manager Preview Mode, visit your site and open the console in your browser by pressing Ctrl+Shift+J (Google Chrome on Windows / Linux). Select the "Network" tab, filter on "collect", reload the webpage and you should se a request sent to Google and to your own endpoint/endpoints. Make sure you receive a status 200 or 204 on your requests, that means your collector has received the request and responded to it. If not, make sure the request is sent to the URL used by your collector.
 
-# 4. Infrastructor
+# 4. Set up the environment with Infrastructor
 1. [Enable Google Deployment Manager on your project](https://console.cloud.google.com/flows/enableapi?apiid=deploymentmanager) from [enable from console.](https://console.cloud.google.com/flows/enableapi?apiid=deploymentmanager) or running the following command:
 
 ```shell
