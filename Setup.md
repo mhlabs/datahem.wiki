@@ -82,24 +82,6 @@ curl \
     "https://$PROJECT_ID.appspot.com/_ah/api/measurementprotocol/v1/collect/$STREAM_ID?v=1" -i
 ```
 
-# 3. Tracker
-
-Instructions to implement tracker using Google Tag Manager. The datahem tracker supports multiple GA trackers and collector endpoints (if you want to send data to separate test and prod environments).
-
-1. Sign in to [Google Tag Manager](https://tagmanager.google.com/?hl=en#/home) and enter the correct container.
-
-2. Create a new User Defined Variable of type custom javascript and name it "GA CustomTask" and copy/paste code from [customtask.js](https://github.com/mhlabs/datahem.tracker/blob/master/src/main/js/org/datahem/measurement_protocol/customtask.js)
-
-3. Create a new User Defined Variable of type constant and name it "datahem collector endpoints" and assign it the value of one or more collector servlet URLs (comma separated) that you have configured in the collector section above. Replace <PROJECT ID TEST> and <PROJECT ID PROD> with your project ID/IDs.
-
-```shell
-https://<PROJECT ID TEST>.appspot.com/collect/,https://<PROJECT ID PROD>.appspot.com/collect/
-```
-
-4. Edit your User Defined Variable [GA Settings (explained by Simo Ahava)](https://www.simoahava.com/analytics/google-analytics-settings-variable-in-gtm/) by adding an entry in "Fields to set", name it "customTask" and give it the value "{{GA CustomTask}}" to reference the User Defined Variable created in step 2 above.
-
-5. Enter the Google Tag Manager Preview Mode, visit your site and open the console in your browser by pressing Ctrl+Shift+J (Google Chrome on Windows / Linux). Select the "Network" tab, filter on "collect", reload the webpage and you should se a request sent to Google and to your own endpoint/endpoints. Make sure you receive a status 200 or 204 on your requests, that means your collector has received the request and responded to it. If not, make sure the request is sent to the URL used by your collector.
-
 # 4. Set up the environment with Infrastructor
 1. [Enable Google Deployment Manager on your project](https://console.cloud.google.com/flows/enableapi?apiid=deploymentmanager) from [enable from console.](https://console.cloud.google.com/flows/enableapi?apiid=deploymentmanager) or running the following command:
 
@@ -132,22 +114,10 @@ pubsub-topic-ua123456789                   pubsub.v1.topic         COMPLETED  []
 pubsub-topic-ua123456789-entities          pubsub.v1.topic         COMPLETED  []
 ```
 
-(4). You can double check that dataset and topics and subscriptions are created by going to [Google BigQuery](https://console.cloud.google.com/bigquery) and check that you have a dataset named with your GA TRACKING ID (but without dashes) and [Pub/Sub topics and subscriptions](https://console.cloud.google.com/cloudpubsub) according to below.
+4. Create views for the GA entities table
 
 ```shell
-#topics
-projects/<PROJECT ID>/topics/<GA TRACKING ID>
-projects/<PROJECT ID>/topics/<GA TRACKING ID>-entities
-
-#subscriptions
-projects/<PROJECT ID>/subscriptions/<GA TRACKING ID>-backup
-projects/<PROJECT ID>/subscriptions/<GA TRACKING ID>-processor
-```
-
-(5). Create views for the GA table
-
-```shell
-gcloud deployment-manager deployments create bigquery-test-view --template create-bigquery-view-template.py --properties streamId:$STREAM_ID
+gcloud deployment-manager deployments create bigquery-$STREAM_ID-view --template create-bigquery-view-template.py --properties streamId:$STREAM_ID
 ```
 
 Which should result in:
@@ -167,16 +137,104 @@ bigquery-dataset-ua123456789-view-traffic      bigquery.v2.table  COMPLETED  []
 bigquery-dataset-ua123456789-view-transaction  bigquery.v2.table  COMPLETED  []
 ```
 
+
+# 3. Tracker
+
+Instructions to implement tracker using Google Tag Manager. The datahem tracker supports multiple GA trackers and collector endpoints (if you want to send data to separate test and prod environments).
+
+1. Sign in to [Google Tag Manager](https://tagmanager.google.com/?hl=en#/home) and enter the correct container.
+
+2. Create a new User Defined Variable of type custom javascript and name it "GA CustomTask" and copy/paste code from [customtask.js](https://github.com/mhlabs/datahem.tracker/blob/master/src/main/js/org/datahem/measurement_protocol/customtask.js)
+
+3. Create a new User Defined Variable of type constant and name it "datahem collector endpoints" and assign it the value of one or more collector servlet URLs (comma separated) that you have configured in the collector section above. Replace <PROJECT ID TEST> and <PROJECT ID PROD> with your project ID/IDs.
+
+```shell
+https://<PROJECT ID TEST>.appspot.com/collect/,https://<PROJECT ID PROD>.appspot.com/collect/
+```
+
+4. Edit your User Defined Variable [GA Settings (explained by Simo Ahava)](https://www.simoahava.com/analytics/google-analytics-settings-variable-in-gtm/) by adding an entry in "Fields to set", name it "customTask" and give it the value "{{GA CustomTask}}" to reference the User Defined Variable created in step 2 above.
+
+5. Enter the Google Tag Manager Preview Mode, visit your site and open the console in your browser by pressing Ctrl+Shift+J (Google Chrome on Windows / Linux). Select the "Network" tab, filter on "collect", reload the webpage and you should se a request sent to Google and to your own endpoint/endpoints. Make sure you receive a status 200 or 204 on your requests, that means your collector has received the request and responded to it. If not, make sure the request is sent to the URL used by your collector.
+
+
+
 # 5. Processor
 
-1. Clone the datahem.processor repository
+## 5.1 Clone the datahem.processor repository
 
 ```shell
 cd ~/datahem
 git clone https://github.com/mhlabs/datahem.processor.git
 cd datahem.processor
 ```
-2. You can either compile and execute a processing job directly or compile and create a template and then execute the template.
-    1. [Process Google Analytics Data (Measurement Protocol)](https://github.com/mhlabs/datahem.processor/blob/master/src/main/java/org/datahem/processor/measurementprotocol/README.md)
-    2. [Stream data to backup](https://github.com/mhlabs/datahem.processor/blob/master/src/main/java/org/datahem/processor/pubsub/backup/README.md)
+## 5.2 Measurement protocol pipeline
+## 5.2.1 Create a measurement protocol pipeline job template.
+
+```shell
+# Create template
+mvn compile exec:java \
+     -Dexec.mainClass=org.datahem.processor.measurementprotocol.MeasurementProtocolPipeline \
+     -Dexec.args="--runner=DataflowRunner \
+                  --project=$PROJECT_ID \
+                  --zone=$DF_ZONE \
+                  --region=$DF_REGION \
+                  --stagingLocation=gs://$PROJECT_ID-processor/$VERSION/org/datahem/processor/staging \
+                  --templateLocation=gs://$PROJECT_ID-processor/$VERSION/org/datahem/processor/measurementprotocol/MeasurementProtocolPipeline \
+                  --workerMachineType=$DF_WORKER_MACHINE_TYPE \
+                  --diskSizeGb=$DF_DISK_SIZE_GB"
+```
+## 5.2.2 Execute the template.
+```shell
+# Run template
+gcloud beta dataflow jobs run $STREAM_ID-processor \
+--gcs-location gs://$PROJECT_ID-processor/$VERSION/org/datahem/processor/measurementprotocol/MeasurementProtocolPipeline \
+--zone=$DF_ZONE \
+--region=$DF_REGION \
+--max-workers=$DF_MAX_NUM_WORKERS \
+--parameters \
+pubsubTopic=projects/$PROJECT_ID/topics/$STREAM_ID-entities,\
+pubsubSubscription=projects/$PROJECT_ID/subscriptions/$STREAM_ID-processor,\
+bigQueryTableSpec=$STREAM_ID.entities,\
+ignoredReferersPattern=$IGNORED_REFERERS_PATTERN,\
+searchEnginesPattern=$SEARCH_ENGINES_PATTERN,\
+socialNetworksPattern=$SOCIAL_NETWORKS_PATTERN,\
+includedHostnamesPattern=$INCLUDED_HOSTNAMES,\
+excludedBotsPattern=$EXCLUDED_BOTS_PATTERN,\
+siteSearchPattern=$SITE_SEARCH_PATTERN,\
+timeZone=$TIME_ZONE
+```
+[Read more about how to process Google Analytics Data (Measurement Protocol)](https://github.com/mhlabs/datahem.processor/blob/master/src/main/java/org/datahem/processor/measurementprotocol/README.md)
+
+## 5.3 Pubsub backup pipeline
+Steps to set up a pipeline to store the unprocessed data for backup and reprocessing.
+
+## 5.3.1 Create pubsub backup pipeline for the measurement protocol data
+
+```shell
+# Create template
+mvn compile exec:java \
+     -Dexec.mainClass=org.datahem.processor.pubsub.backup.PubSubBackupPipeline \
+     -Dexec.args="--runner=DataflowRunner \
+                  --project=$PROJECT_ID \
+                  --zone=$DF_ZONE \
+                  --region=$DF_REGION \
+                  --stagingLocation=gs://$PROJECT_ID-processor/$VERSION/org/datahem/processor/staging \
+                  --templateLocation=gs://$PROJECT_ID-processor/$VERSION/org/datahem/processor/pubsub/backup/PubSubBackupPipeline \
+                  --workerMachineType=$DF_WORKER_MACHINE_TYPE \
+                  --diskSizeGb=$DF_DISK_SIZE_GB"
+```
+
+## 5.3.2 Execute backup pipeline
+```shell
+# Run template
+gcloud beta dataflow jobs run $STREAM_ID-backup \
+--gcs-location gs://$PROJECT_ID-processor/$VERSION/org/datahem/processor/pubsub/backup/PubSubBackupPipeline \
+--zone=$DF_ZONE \
+--region=$DF_REGION \
+--max-workers=$DF_MAX_NUM_WORKERS \
+--parameters pubsubSubscription=projects/$PROJECT_ID/subscriptions/$STREAM_ID-backup,\
+bigQueryTableSpec=backup.$STREAM_ID
+```
+
+[Stream data to backup](https://github.com/mhlabs/datahem.processor/blob/master/src/main/java/org/datahem/processor/pubsub/backup/README.md)
 
