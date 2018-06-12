@@ -5,21 +5,57 @@ Skip this step if you already have a suitable project linked to a billing accoun
 
 2. [Enable billing for your project](https://cloud.google.com/billing/docs/how-to/modify-project#enable_billing_for_a_project) 
 
-Notice that all steps below that requires execution of git, gcloud, mvn or making changes of code can be done through [Google Cloud Shell](https://cloud.google.com/shell/docs/quickstart) (tools are already installed) and [Google Cloud Shell Editor](https://console.cloud.google.com/cloudshell/editor).
+# 2. Requirements
+Notice that all steps below that requires execution of git, gcloud, mvn or making changes of code can be done through [Google Cloud Shell](https://cloud.google.com/shell/docs/quickstart) (tools are already installed) and [Google Cloud Shell Editor](https://console.cloud.google.com/cloudshell/editor). Otherwise you will have to ensure that you have the tools installed on your workstation.
+
+# 2. Set datahem variables
+This walk-through explains the setup for a Google Analytics/Measurement Protocol pipeline and hence require you to set the variables below. Make sure you fill in the required ones and DF_REGION and DF_ZONE to ensure that data stays within the intended geographical region.
+
+```shell
+#DataHem generic settings
+PROJECT_ID='' # Required. Your google project id. Example: 'my-prod-project'
+VERSION='' # Required. DataHem version used. Example: '0.6'
+
+#Dataflow settings
+DF_REGION='' # Optional. Default: 'us-central1' Example: 'europe-west1'
+DF_ZONE='' # Optional. Default: '' an availability zone from the region set in DF_REGION. Example: 'europe-west1-b'
+DF_NUM_WORKERS=1 # Optional. Default: Dataflow service will determine an appropriate number of workers. Example: 2
+DF_MAX_NUM_WORKERS=1 # Optional. Default: Dataflow service will determine an appropriate number of workers. Example: 5
+DF_DISK_SIZE_GB=30 # Optional. Default: Size defined in your Cloud Platform project. Minimum is 30. Example: 50
+DF_WORKER_MACHINE_TYPE='n1-standard-1' # Optional. Default: The Dataflow service will choose the machine type based on your job. Example: 'n1-standard-1'
+
+#Measurement Protocol Pipeline settings
+STREAM_ID='' # Required. Lowercase and alphanumeric format of GA tracking Id. Example: 'ua123456789'
+IGNORED_REFERERS_PATTERN='' # Required. Example: '.*(github.com|admin.datahem.org).*'
+SEARCH_ENGINES_PATTERN='.*(www.google.|www.bing.|search.yahoo.).*' # Optional. Define search engine traffic with Java regex syntax. Default: '.*(www.google.|www.bing.|search.yahoo.).*'
+SOCIAL_NETWORKS_PATTERN='.*(facebook.|instagram.|pinterest.|youtube.|linkedin.|twitter.).*' # Optional. Define social network traffic with Java regex syntax. Default: '.*(facebook.|instagram.|pinterest.|youtube.|linkedin.|twitter.).*'
+INCLUDED_HOSTNAMES='' # Optional. Filter hits to only include defined hostnames with Java regex syntax. Default: '.*' Example: '.*(beta.datahem.org|www.datahem.org).*'
+EXCLUDED_BOTS_PATTERN='.*(^$|bot|spider|crawler).*' # Optional. Filter out bot user agents with Java regex syntax. Default: '.*(^$|bot|spider|crawler).*'
+SITE_SEARCH_PATTERN='.*q=(([^&#]*)|&|#|$)' #Optional. Define site search URL parameter with Java regex syntax. Default: '.*q=(([^&#]*)|&|#|$)'
+TIME_ZONE='' #Optional. Define local time zone (ex. Europe/Stockholm) for date field used for partitioning. Default: 'Etc/UTC' Example: 'Europe/Stockholm' 
+```
 
 # 2. Deploy the Collector on Java App Engine Standard and Cloud Endpoints
 
-1. Be careful when selecting the region since you can't change it later. Run:
+1. Be careful when selecting the region since you can't change it later.
 
+Check that the region is correctly set.
+```shell
+echo $DF_REGION
+```
+
+Set up App Engine.
 ```shell
 gcloud app create \
 --project=$PROJECT_ID \
---region=$REGION
+--region=$DF_REGION
 ```
 
 2. Clone the collector repository and change directory to the cloned folder
 
 ```shell
+mkdir datahem
+cd datahem
 git clone https://github.com/mhlabs/datahem.collector.git
 cd datahem.collector
 ```
@@ -31,10 +67,19 @@ gcloud endpoints services deploy target/openapi-docs/openapi.json
 mvn appengine:deploy -Dendpoints.project.id=$PROJECT_ID
 ```
 
-4. Check that it is up and running and responding with a 200 or 204 by executing a curl.
+4. Check that it is up and listening on both POST and GET and responding with a 204 by executing curl.
 
 ```shell
-curl 'https://$PROJECT_ID.appspot.com/collect/$STREAM_ID/' --data-binary 'test' -i
+curl \
+    -H "Content-Type: application/json" \
+    -X POST \
+    -d '{"payload": "echo"}' \
+    "https://$PROJECT_ID.appspot.com/_ah/api/measurementprotocol/v1/collect/$STREAM_ID" -i
+
+curl \
+    -H "Content-Type: text/plain" \
+    -X GET \
+    "https://$PROJECT_ID.appspot.com/_ah/api/measurementprotocol/v1/collect/$STREAM_ID?v=1" -i
 ```
 
 # 3. Tracker
