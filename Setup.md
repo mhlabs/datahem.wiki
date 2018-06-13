@@ -225,10 +225,10 @@ Instructions to implement tracker using Google Tag Manager. The datahem tracker 
 
 ## 7.2. Create a new User Defined Variable of type custom javascript and name it "GA CustomTask" and copy/paste code from [customtask.js](https://github.com/mhlabs/datahem.tracker/blob/master/src/main/js/org/datahem/measurement_protocol/customtask.js)
 
-## 7.3. Create a new User Defined Variable of type constant and name it "datahem collector endpoints" and assign it the value of one or more collector servlet URLs (comma separated) that you have configured in the collector section above. Replace <PROJECT ID TEST> and <PROJECT ID PROD> with your project ID/IDs.
+## 7.3. Create a new User Defined Variable of type constant and name it "datahem collector endpoints" and assign it the value of one or more collector servlet URLs (comma separated if more than one) that you have configured in the collector section above. Replace $PROJECT_ID with your project ID.
 
 ```shell
-https://<PROJECT ID TEST>.appspot.com/collect/,https://<PROJECT ID PROD>.appspot.com/collect/
+https://$PROJECT_ID.appspot.com/_ah/api/measurementprotocol/v1/collect/
 ```
 
 ## 7.4. Edit your User Defined Variable [GA Settings (explained by Simo Ahava)](https://www.simoahava.com/analytics/google-analytics-settings-variable-in-gtm/) by adding an entry in "Fields to set", name it "customTask" and give it the value "{{GA CustomTask}}" to reference the User Defined Variable created in step 2 above.
