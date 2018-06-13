@@ -114,28 +114,6 @@ pubsub-topic-ua123456789                   pubsub.v1.topic         COMPLETED  []
 pubsub-topic-ua123456789-entities          pubsub.v1.topic         COMPLETED  []
 ```
 
-## 5.4. Create views for the measurement protocol entities table
-
-```shell
-gcloud deployment-manager deployments create bigquery-$STREAM_ID-view --template create-bigquery-view-template.py --properties streamId:$STREAM_ID
-```
-
-Which should result in:
-
-```shell
-NAME                                           TYPE               STATE      ERRORS  INTENT
-bigquery-dataset-ua123456789-view-event        bigquery.v2.table  COMPLETED  []
-bigquery-dataset-ua123456789-view-exception    bigquery.v2.table  COMPLETED  []
-bigquery-dataset-ua123456789-view-impression   bigquery.v2.table  COMPLETED  []
-bigquery-dataset-ua123456789-view-pageview     bigquery.v2.table  COMPLETED  []
-bigquery-dataset-ua123456789-view-product      bigquery.v2.table  COMPLETED  []
-bigquery-dataset-ua123456789-view-promotion    bigquery.v2.table  COMPLETED  []
-bigquery-dataset-ua123456789-view-search       bigquery.v2.table  COMPLETED  []
-bigquery-dataset-ua123456789-view-social       bigquery.v2.table  COMPLETED  []
-bigquery-dataset-ua123456789-view-timing       bigquery.v2.table  COMPLETED  []
-bigquery-dataset-ua123456789-view-traffic      bigquery.v2.table  COMPLETED  []
-bigquery-dataset-ua123456789-view-transaction  bigquery.v2.table  COMPLETED  []
-```
 # 6. Processor
 
 ## 6.1 Clone the datahem.processor repository
@@ -239,6 +217,31 @@ https://$PROJECT_ID.appspot.com/_ah/api/measurementprotocol/v1/collect/
 
 # 8. Analyze in Google BigQuery
 
+## 8.1. Create views for the measurement protocol entities table
+
+```shell
+cd ~/datahem/datahem.infrastructor/python
+gcloud deployment-manager deployments create bigquery-$STREAM_ID-view --template create-bigquery-view-template.py --properties streamId:$STREAM_ID
+```
+
+Which should result in:
+
+```shell
+NAME                                           TYPE               STATE      ERRORS  INTENT
+bigquery-dataset-ua123456789-view-event        bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-exception    bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-impression   bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-pageview     bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-product      bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-promotion    bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-search       bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-social       bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-timing       bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-traffic      bigquery.v2.table  COMPLETED  []
+bigquery-dataset-ua123456789-view-transaction  bigquery.v2.table  COMPLETED  []
+```
+
+
 # 9. Reports in Google Data Studio
 
 # 10. Add another GA property
@@ -249,8 +252,6 @@ Then follow steps:
 cd ~/datahem/datahem.infrastructor/python
 
 gcloud deployment-manager deployments create ga-property-$STREAM_ID --template add-streaming-source.py --properties streamId:$STREAM_ID
-
-gcloud deployment-manager deployments create bigquery-$STREAM_ID-view --template create-bigquery-view-template.py --properties streamId:$STREAM_ID
 
 cd ~/datahem/datahem.processor
 
@@ -280,6 +281,11 @@ gcloud beta dataflow jobs run $STREAM_ID-backup \
 --max-workers=$DF_MAX_NUM_WORKERS \
 --parameters pubsubSubscription=projects/$PROJECT_ID/subscriptions/$STREAM_ID-backup,\
 bigQueryTableSpec=backup.$STREAM_ID
+
+#When you have a table in bigquery named $STREAM_ID.entities, then execute:
+
+gcloud deployment-manager deployments create bigquery-$STREAM_ID-view --template create-bigquery-view-template.py --properties streamId:$STREAM_ID
+
 ```
 
 
