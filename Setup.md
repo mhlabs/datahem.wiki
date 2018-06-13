@@ -218,6 +218,7 @@ https://$PROJECT_ID.appspot.com/_ah/api/measurementprotocol/v1/collect/
 # 8. Analyze in Google BigQuery
 
 ## 8.1. Create views for the measurement protocol entities table
+When you have a table in bigquery named $STREAM_ID.entities, then execute:
 
 ```shell
 cd ~/datahem/datahem.infrastructor/python
