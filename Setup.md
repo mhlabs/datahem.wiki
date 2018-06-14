@@ -199,21 +199,27 @@ bigQueryTableSpec=backup.$STREAM_ID
 
 Instructions to implement tracker using Google Tag Manager. The datahem tracker supports multiple GA trackers and collector endpoints (if you want to send data to separate test and prod environments).
 
-## 7.1. Sign in to [Google Tag Manager](https://tagmanager.google.com/?hl=en#/home) and enter the correct container.
+## 7.1. Sign in
+Sign in to [Google Tag Manager](https://tagmanager.google.com/?hl=en#/home) and enter the correct container.
 
-## 7.2. Create a new User Defined Variable of type custom javascript and name it "GA CustomTask" and copy/paste code from [customtask.js](https://github.com/mhlabs/datahem.tracker/blob/master/src/main/js/org/datahem/measurement_protocol/customtask.js)
+## 7.2. Create GA CustomTask variable
+Create a new User Defined Variable of type custom javascript and name it "GA CustomTask" and copy/paste code from [customtask.js](https://github.com/mhlabs/datahem.tracker/blob/master/src/main/js/org/datahem/measurement_protocol/customtask.js)
 
-## 7.3. Create a new User Defined Variable of type constant and name it "datahem collector endpoints" and assign it the value of one or more collector servlet URLs (comma separated if more than one) that you have configured in the collector section above. Replace $PROJECT_ID with your project ID.
+## 7.3. Create datahem collector endpoints variable
+Create a new User Defined Variable of type constant and name it "datahem collector endpoints" and assign it the value of one or more collector servlet URLs (comma separated if more than one) that you have configured in the collector section above. Replace $PROJECT_ID with your project ID.
 
 ```shell
 https://$PROJECT_ID.appspot.com/_ah/api/measurementprotocol/v1/collect/
 ```
 
-## 7.4. Edit your User Defined Variable [GA Settings (explained by Simo Ahava)](https://www.simoahava.com/analytics/google-analytics-settings-variable-in-gtm/) by adding an entry in "Fields to set", name it "customTask" and give it the value "{{GA CustomTask}}" to reference the User Defined Variable created in step 2 above.
+## 7.4. Edit GA Settings variable 
+Edit your User Defined Variable [GA Settings (explained by Simo Ahava)](https://www.simoahava.com/analytics/google-analytics-settings-variable-in-gtm/) by adding an entry in "Fields to set", name it "customTask" and give it the value "{{GA CustomTask}}" to reference the User Defined Variable created in step 2 above.
 
-## 7.5. Enter the Google Tag Manager Preview Mode, visit your site and open the console in your browser by pressing Ctrl+Shift+J (Google Chrome on Windows / Linux). Select the "Network" tab, filter on "collect", reload the web page and you should se a request sent to Google and to your own endpoint/endpoints. Make sure you receive a status 200 or 204 on your requests, that means your collector has received the request and responded to it. If not, make sure the request is sent to the URL used by your collector.
+## 7.5. Preview
+Enter the Google Tag Manager Preview Mode, visit your site and open the console in your browser by pressing Ctrl+Shift+J (Google Chrome on Windows / Linux). Select the "Network" tab, filter on "collect", reload the web page and you should se a request sent to Google and to your own endpoint/endpoints. Make sure you receive a status 200 or 204 on your requests, that means your collector has received the request and responded to it. If not, make sure the request is sent to the URL used by your collector.
 
-## 7.6 Publish the Google Tag Manager version and repeat step 7.5 to check that it receives a 204 also when published to live version.
+## 7.6 Publish
+Publish the Google Tag Manager version and repeat step 7.5 to check that it receives a 204 also when published to live version.
 
 # 8. Analyze in Google BigQuery
 
