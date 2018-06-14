@@ -35,7 +35,7 @@ SITE_SEARCH_PATTERN='.*q=(([^&#]*)|&|#|$)' #Optional. Define site search URL par
 TIME_ZONE='' #Optional. Define local time zone (ex. Europe/Stockholm) for date field used for partitioning. Default: 'Etc/UTC' Example: 'Europe/Stockholm' 
 ```
 
-# 4. Deploy the Collector on Java App Engine Standard and Cloud Endpoints
+# 4. Collector
 
 ## 4.1. Create app 
 Be careful when selecting the app engine region since you can't change it later.
@@ -80,7 +80,7 @@ curl \
     "https://$PROJECT_ID.appspot.com/_ah/api/measurementprotocol/v1/collect/$STREAM_ID?v=1" -i
 ```
 
-# 5. Set up the environment with Infrastructor
+# 5. Infrastructor
 ## 5.1. Enable Google Deployment Manager on your project
 
 ```shell
